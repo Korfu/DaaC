@@ -1,0 +1,74 @@
+{
+  "_setup": "Copy this file to ~/.claude/daac/config.json and set local_base under each team to the directory where you clone your repos (e.g. /Users/you/projects or ~/dev). Replace the example teams, repos, and project keys below with your own.",
+  "_schema_project_key_map": "Each entry has `team` and `repos` (array of repo names). When `repos` is non-empty, locate-repo uses ALL of them — work spans every listed repo (e.g. front + back). When `repos` is empty, locate-repo asks the user to pick one or more from the team's repo list. `keyword_overrides` follows the same shape.",
+
+  "project_key_map": {
+    "PROJ": { "team": "Team Beta",  "repos": ["acme.billing.api", "acme.billing.web"] },
+    "API":  { "team": "Team Beta",  "repos": ["acme.billing.api"] },
+    "WEB":  { "team": "Team Beta",  "repos": ["acme.billing.web"] },
+    "DOCS": { "team": "Team Gamma", "repos": ["acme.handbook"] },
+    "CORE": { "team": "Team Beta",  "repos": [] },
+    "APP":  { "team": "Team Alpha", "repos": [], "note": "use keyword routing to pick repos" }
+  },
+
+  "keyword_overrides": [
+    {
+      "keywords": ["handbook", "policy document", "knowledge base"],
+      "team": "Team Gamma",
+      "repos": [],
+      "note": "Ask user for repos — Team Gamma owns multiple repos"
+    },
+    {
+      "keywords": ["billing", "invoice", "payment", "subscription"],
+      "team": "Team Alpha",
+      "repos": [],
+      "note": "Use keyword-to-repo secondary map below"
+    }
+  ],
+
+  "keyword_to_repo": {
+    "billing":      ["acme.billing.api", "acme.billing.web"],
+    "invoice":      ["acme.billing.api", "acme.billing.web"],
+    "payment":      ["acme.payments.domain", "acme.payments.web"],
+    "subscription": ["acme.subscriptions.domain", "acme.subscriptions.web"]
+  },
+
+  "teams": {
+    "Team Alpha": {
+      "local_base": "~/projects",
+      "repos": [
+        "acme.billing.api",
+        "acme.billing.web",
+        "acme.payments.domain",
+        "acme.payments.web",
+        "acme.subscriptions.domain",
+        "acme.subscriptions.web",
+        "acme.notifications.sender",
+        "acme.reports.api"
+      ]
+    },
+    "Team Beta": {
+      "local_base": "~/projects",
+      "note": "Repos owned by Team Beta — covers PROJ, API, WEB, and CORE project keys.",
+      "repos": [
+        "acme.billing.api",
+        "acme.billing.web",
+        "acme.identity.service",
+        "acme.gateway",
+        "acme.shared.contracts",
+        "acme.infrastructure.messaging",
+        "acme.db.migrations"
+      ]
+    },
+    "Team Gamma": {
+      "local_base": "~/projects",
+      "repos": [
+        "acme.handbook",
+        "acme.handbook.admin",
+        "acme.content.api",
+        "acme.search.indexer",
+        "acme.docs.public"
+      ]
+    }
+  }
+}

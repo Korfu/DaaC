@@ -1,0 +1,25 @@
+{
+  "name": "daac-marketplace",
+  "description": "Development as Code — Claude Code plugins",
+  "owner": {
+    "name": "Konrad Korf"
+  },
+  "plugins": [
+    {
+      "name": "daac",
+      "description": "Development as Code — a work item → shipped PR pipeline expressed as a chain of skills, with a handoff directory that collects an artifact at every stage. Tracker-agnostic.",
+      "version": "2.4.1",
+      "source": {
+        "source": "github",
+        "repo": "korfu/daac"
+      },
+      "author": {
+        "name": "Konrad Korf"
+      },
+      "homepage": "https://github.com/korfu/daac",
+      "repository": "https://github.com/korfu/daac",
+      "license": "MIT",
+      "keywords": ["daac", "development-as-code", "ship", "workflow", "pipeline"]
+    }
+  ]
+}

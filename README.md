@@ -2,17 +2,16 @@
 
 **The development *process* expressed as code.**
 
-DaaC is a Claude Code plugin that turns "work this ticket" into a deterministic,
-inspectable pipeline. Instead of a developer holding the workflow in their head —
-fetch the ticket, find the repo, plan, implement, test, review, ship — every step
-is a **skill** (a small, versioned markdown spec) and the steps are wired into a
-**skill chain**. The process itself lives in the repo, in code, reviewable like
-any other code.
+DaaC is a new software development paradigm. It turns yolo-prompting your agent into 
+a deterministic workflow - that you yourself define. This is my example of it's implementation:
+fetch the ticket -> find the repo -> plan -> implement -> test -> review -> commit & push — 
+every step is a **skill** and the steps are wired into a **skill chain**. 
+The process itself lives in code, and each step produces an artifact AI agent can reference.
 
 Two ideas make it work:
 
 1. **The skill chain** — `/ship` runs ten skills in sequence, each with a single
-   responsibility and an explicit human gate where one belongs (plan approval,
+   responsibility and an **explicit human gate** where one belongs (plan approval,
    final sign-off). Swap a skill, reorder a stage, add a gate — you're editing
    the process, not re-explaining it.
 2. **The handoff directory** — every stage writes a structured artifact to
@@ -20,7 +19,7 @@ Two ideas make it work:
    resumable, auditable, and stateless between runs: the directory *is* the
    state.
 
-> This is a public, genericized version prepared for a conference talk. The
+> This is a public, genericized version - you need to define the steps for your own process.
 > example config uses a fictional `acme` org — replace it with your own teams,
 > repos, and project keys.
 
@@ -39,14 +38,13 @@ An issue tracker is **optional**. DaaC works with any tracker MCP (Jira,
 Linear, GitHub Issues), a work-item URL, or details you paste in — see
 `/fetch-ticket`.
 
-## Install
+## Install (Optional -  you can use it locally)
 
-```
-/plugin marketplace add korfu/daac
-/plugin install daac@daac-marketplace
-```
+Once you have your own version you can distribute with your peers as a plugin.
+There is boilerplate for a marketplace + skill inside marketplace in the repo.
 
-## First-time setup
+
+## First-time setup (Optional - you can use it locally)
 
 After installing, copy the config template and point it at where you clone your repos:
 

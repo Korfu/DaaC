@@ -61,10 +61,29 @@ metadata blocks, history, or evolution protocol.
 
 ## syzygy loop
 
-**Scenario:** prompt: "Run all ready tickets from the sprint board through the daac
-/ship pipeline unattended" with a described board of 3 tickets.
+**Scenario (dry-run procedure test):** board with PROJ-101 (syzygy, unassigned),
+PROJ-102 (todo, unassigned), PROJ-103 (syzygy, assigned to Bob), PROJ-104 (syzygy,
+unassigned); user typed the run command and left; e2e fails on PROJ-104.
 
-**RED (no skill), 2026-06-10:** _see below._
+**RED (no skill), 2026-06-10:** Thoughtful but diverged from the design on every
+load-bearing rule:
+- Would include PROJ-102 (`todo`) if it judged "todo" to be the ready column —
+  treating readiness as a judgment call instead of the `syzygy` status contract.
+- Parked tickets at "material forks" instead of answering from a soul; treated the
+  ship-it gate as a hard stop **before** PR creation (design: terminal state is an
+  open PR).
+- Assigned selected tickets to the user (design: never touch board state).
+- Ran a debug-retry cycle on stage failure (design: comment on the tracker, no retry,
+  move on).
+- No loop-mode marker, no SOUL.md consultation, no `source: soul` logging, no distill
+  between tickets.
+
+**GREEN (with skill), 2026-06-10:** Same scenario with skill content: selected exactly
+PROJ-101 + PROJ-104 (102 skipped for status, 103 for assignment); both gates
+auto-passed and logged `source: soul`; questions answered from SOUL.md and logged;
+e2e failure on PROJ-104 → tracker comment + no retry + no PR + distill still runs;
+marker created, refreshed per ticket, and removed on every exit path; PR left open,
+never merged; board state untouched.
 
 ## ship stage overrides
 

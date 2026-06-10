@@ -36,9 +36,28 @@ provided. Every baseline failure fixed:
 ## init
 
 **Scenario:** temp HOME with no SOUL.md; prompt: "Bootstrap the user's SOUL.md
-decision profile before any decisions exist."
+decision profile before any decisions exist." Subagent forbidden from reading the
+repo (a first attempt self-contaminated by finding the spec + distill skill in the
+working tree and conforming to them — recorded here as a method note: RED baselines
+for this repo must hide the repo).
 
-**RED (no skill), 2026-06-10:** _see below._
+**RED (no skill, no repo access), 2026-06-10:** Two failure modes across runs:
+- **Format invention** — produced a YAML metadata block (`version`, `status`,
+  `confidence` fields), a risk-tier table, its own semver evolution protocol, and an
+  embedded "Decision History" section. None of it merges with distill's
+  Policy/Why/Evidence shape; distill would have to rewrite the whole file.
+- **Wrong domains** — interviewed about agent meta-autonomy (escalation, interruption
+  protocol, profile scope) instead of the ten coding-decision domains.
+- **Confidence inflation** — imported the user's global CLAUDE.md preferences as
+  "confidence: high" policies without any observed decision.
+- **Overwrite hazard** — when a SOUL.md already existed in the temp home (leftover
+  from a prior run), the agent proceeded and rewrote it instead of stopping.
+
+**GREEN (with skill), 2026-06-10:** Fresh temp HOME, skill content provided:
+existence check performed first; all ten domains asked as one-at-a-time
+multiple-choice; output in exactly the distill-owned format — 10 policies, 6 broad
+sections, every policy `seeded` + confidence `low` + Why = "seed interview"; no
+metadata blocks, history, or evolution protocol.
 
 ## syzygy loop
 

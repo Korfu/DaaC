@@ -24,6 +24,30 @@ jq -e 'select(.question=="Which test runner?" and .answer=="vitest" and .source=
 echo 'not json' | bash "$HOOKS/capture-decision.sh"
 check "capture: garbage input still exits 0" $?
 
+# --- enforce-soul ---
+SYZ="$HOME/.claude/syzygy"
+mkdir -p "$SYZ"
+
+# no marker → allow (exit 0, no deny output)
+rm -f "$SYZ/loop-mode"
+OUT=$(bash "$HOOKS/enforce-soul.sh" </dev/null)
+check "enforce: no marker exits 0" $?
+[ -z "$OUT" ]; check "enforce: no marker emits nothing" $?
+
+# fresh marker → deny
+touch "$SYZ/loop-mode"
+OUT=$(bash "$HOOKS/enforce-soul.sh" </dev/null)
+echo "$OUT" | jq -e '.hookSpecificOutput.permissionDecision == "deny"' >/dev/null
+check "enforce: fresh marker denies" $?
+echo "$OUT" | jq -e '.hookSpecificOutput.permissionDecisionReason | test("SOUL.md")' >/dev/null
+check "enforce: deny reason points to SOUL.md" $?
+
+# stale marker (older than TTL) → allow
+touch -t 202001010000 "$SYZ/loop-mode"
+OUT=$(bash "$HOOKS/enforce-soul.sh" </dev/null)
+[ -z "$OUT" ]; check "enforce: stale marker ignored" $?
+rm -f "$SYZ/loop-mode"
+
 echo "---"
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = "0" ]

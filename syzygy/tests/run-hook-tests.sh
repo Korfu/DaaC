@@ -48,6 +48,30 @@ OUT=$(bash "$HOOKS/enforce-soul.sh" </dev/null)
 [ -z "$OUT" ]; check "enforce: stale marker ignored" $?
 rm -f "$SYZ/loop-mode"
 
+# --- distill-nudge ---
+rm -rf "$SYZ"; mkdir -p "$SYZ"
+
+# below threshold → silent
+printf '{"q":1}\n{"q":2}\n' > "$SYZ/decisions.jsonl"
+OUT=$(echo '{}' | bash "$HOOKS/distill-nudge.sh")
+[ -z "$OUT" ]; check "nudge: below threshold silent" $?
+
+# at threshold (default 20, watermark 0) → block with distill instruction
+for i in $(seq 1 20); do echo "{\"q\":$i}"; done > "$SYZ/decisions.jsonl"
+OUT=$(echo '{}' | bash "$HOOKS/distill-nudge.sh")
+echo "$OUT" | jq -e '.decision == "block" and (.reason | test("distill"))' >/dev/null
+check "nudge: threshold crossed blocks with distill reason" $?
+
+# watermark counts as distilled → silent again
+echo "18" > "$SYZ/.last-distill"
+OUT=$(echo '{}' | bash "$HOOKS/distill-nudge.sh")
+[ -z "$OUT" ]; check "nudge: watermark respected" $?
+
+# stop_hook_active → never re-fire
+rm -f "$SYZ/.last-distill"
+OUT=$(echo '{"stop_hook_active": true}' | bash "$HOOKS/distill-nudge.sh")
+[ -z "$OUT" ]; check "nudge: no refire when stop_hook_active" $?
+
 echo "---"
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = "0" ]

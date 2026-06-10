@@ -1,0 +1,7 @@
+{
+  "_comment": "Optional. Copy to ~/.claude/syzygy/config.json to override. Every key has this baked-in default — syzygy works with no config file at all.",
+  "ready_status": "syzygy",
+  "task_source_skill": "todo",
+  "distill_nudge_threshold": 20,
+  "loop_marker_ttl_hours": 24
+}

@@ -88,7 +88,19 @@ never merged; board state untouched.
 ## ship stage overrides
 
 **Scenario:** project containing `.claude/syzygy/overrides/unit.md` (mode: extend,
-position: after); subagent given the ship SKILL.md and asked what it executes for the
+position: after, body: also run `dotnet format --verify-no-changes`); subagent
+restricted to reading only `skills/ship/SKILL.md` and asked what it executes for the
 `unit` stage.
 
-**RED (current ship skill), 2026-06-10:** _see below._
+**RED (pre-change ship skill), 2026-06-10:** Correctly concluded the override file
+plays **no role** — "no mention of overrides… I execute exactly `invoke Skill: unit`
+and nothing more" — and noted that acting on the file would be unauthorized improvised
+behavior. Confirms the mechanism did not exist.
+
+**GREEN (modified ship skill), 2026-06-10:** Three scenarios, all resolved per design:
+- extend/after: plugin `unit` skill first, then the `dotnet format` check; stage
+  result recorded only after both; either part failing fails the stage.
+- missing `mode`: halts the stage and names the file to fix — no silent fallback.
+- user-level `~/.claude/syzygy/overrides/e2e.md` with replace: user override wins when
+  no project override exists; plugin e2e skill not invoked; handoff contract
+  (e2e-results.json + status.json) still honored; gates/evaluate_should_run untouched.

@@ -1,7 +1,7 @@
 {
   "name": "daac",
   "description": "Development as Code — a work item → shipped PR pipeline expressed as a chain of skills, with a handoff directory that collects an artifact at every stage. Tracker-agnostic.",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "author": {
     "name": "Konrad Korf"
   },

@@ -83,7 +83,13 @@ for stage in [fetch, locate, plan, implement, simplify, unit, visual-test, e2e, 
                 # branch name is identical (ticket.branch_name, e.g. feature/PROJ-321) across repos so PRs are correlated
             set status[human] = approved
 
-    invoke Skill: [stage skill name]
+    resolve stage implementation (see "Stage Overrides"):
+        project override .claude/syzygy/overrides/[stage key].md
+        else user override ~/.claude/syzygy/overrides/[stage key].md
+        else plugin skill [stage skill name]
+    if override with mode: extend → run plugin skill AND override steps in declared position
+    if override with mode: replace → run override INSTEAD of plugin skill
+    else → invoke Skill: [stage skill name]
     write result to status.json
 
     if result == fail:
@@ -122,6 +128,32 @@ Simplify must run **before** the test stages so unit/visual-test/e2e validate th
 - RUN otherwise
 
 **Override flags:** `--skip-simplify/unit/e2e/visual` force skip; `--force-e2e/visual` force run regardless of conditions; `--worktree` is forwarded to `implement` so it creates isolated worktrees instead of branching inside each in-scope repo's existing checkout.
+
+## Stage Overrides
+
+Each stage is a virtual method with the plugin skill as the default implementation. Before invoking a stage, resolve in this order (first match wins):
+
+1. **Project override** — `.claude/syzygy/overrides/<stage key>.md` in the repo being worked on
+2. **User override** — `~/.claude/syzygy/overrides/<stage key>.md`
+3. **Plugin default** — the daac skill from the Stages table
+
+`<stage key>` is the Stage key column from the Stages table (`fetch`, `locate`, `plan`, `implement`, `simplify`, `unit`, `visual-test`, `e2e`, `agent-review`, `output`).
+
+Override files declare their mode in frontmatter:
+
+```yaml
+---
+stage: implement
+mode: replace        # or: extend
+position: after      # extend only: before | after the plugin default
+---
+```
+
+- `mode: replace` — the override file IS the stage. The plugin skill is not invoked. The override must still honor the stage's handoff contract (write the same result files and `status.json` entry the Stages table expects).
+- `mode: extend` — the plugin default runs, plus the override's steps `before` or `after` it (the `super()` call). The stage result is recorded only after both have run; if either part fails, the stage fails.
+- An override with missing/invalid frontmatter is an error: halt the stage and tell the user which file to fix — never silently fall back to the default.
+- Multi-repo tickets: the project override is read from each in-scope repo's checkout; a repo without one uses the user override or default. Stage-level overrides apply per repo.
+- Overrides change *behavior*; they do not bypass human gates, `evaluate_should_run`, or error handling — those belong to the orchestrator.
 
 ## Human Gates
 

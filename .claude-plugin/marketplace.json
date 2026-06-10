@@ -8,7 +8,7 @@
     {
       "name": "daac",
       "description": "Development as Code — a work item → shipped PR pipeline expressed as a chain of skills, with a handoff directory that collects an artifact at every stage. Tracker-agnostic.",
-      "version": "2.4.1",
+      "version": "2.5.0",
       "source": {
         "source": "github",
         "repo": "korfu/daac"
@@ -20,6 +20,19 @@
       "repository": "https://github.com/korfu/daac",
       "license": "MIT",
       "keywords": ["daac", "development-as-code", "ship", "workflow", "pipeline"]
+    },
+    {
+      "name": "syzygy",
+      "description": "Self-improving coding factory on top of DaaC — captures every human decision, distills them into a per-user SOUL.md profile, and runs ready tickets through /ship unattended with the soul answering in the human's place.",
+      "version": "1.0.0",
+      "source": "./syzygy",
+      "author": {
+        "name": "Konrad Korf"
+      },
+      "homepage": "https://github.com/korfu/daac",
+      "repository": "https://github.com/korfu/daac",
+      "license": "MIT",
+      "keywords": ["syzygy", "daac", "self-improvement", "autonomous", "soul", "decision-log"]
     }
   ]
 }
